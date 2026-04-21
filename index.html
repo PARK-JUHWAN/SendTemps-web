@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-site-verification" content="Nckr8u7FdG3YoSaB23-Y5gRsXuLk-5Z3EjmR8eEfrkk" />
+<title>SendTemps — Climbing Friction & Crag Conditions</title>
+<meta name="description" content="Friction score, rock-type dry-out timer, and send window finder for outdoor rock climbers. Know when temps are prime, which crag is ready, and when sandstone is safe after rain. Free climbing weather app for iOS.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SendTemps — Climbing Friction & Crag Conditions">
+<meta property="og:description" content="Friction score + dry-out timer + crag comparison. Built for outdoor rock climbers who want to know exactly when conditions are a send.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0B1120;
+  --surface: #131e33;
+  --border: #1e2f4a;
+  --text: #e8eaed;
+  --text-dim: #8b919a;
+  --accent: #007AFF;
+  --accent-glow: rgba(0, 122, 255, 0.15);
+  --green: #34C759;
+  --yellow: #FF9500;
+  --red: #FF3B30;
+  --white: #ffffff;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+.container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 16px 0;
+  background: rgba(11, 17, 32, 0.88);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
+nav .container { display: flex; align-items: center; justify-content: space-between; }
+
+.logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+
+.logo-icon {
+  width: 36px; height: 36px;
+  background: var(--accent);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+
+.logo-text { font-family: 'Fraunces', serif; font-weight: 600; font-size: 18px; color: var(--text); }
+
+nav a.nav-link { color: var(--text-dim); text-decoration: none; font-size: 14px; font-weight: 500; transition: color 0.2s; }
+nav a.nav-link:hover { color: var(--text); }
+
+.hero { padding: 160px 0 100px; text-align: center; position: relative; }
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 80px; left: 50%;
+  transform: translateX(-50%);
+  width: 600px; height: 600px;
+  background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.badge-pill {
+  display: inline-block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 500;
+  margin-bottom: 24px;
+  letter-spacing: 0.5px;
+}
+
+h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 800;
+  font-size: clamp(36px, 6vw, 60px);
+  line-height: 1.1;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+h1 span { color: var(--accent); }
+
+.hero-sub { font-size: 18px; color: var(--text-dim); max-width: 520px; margin: 0 auto 40px; line-height: 1.7; }
+
+.cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 28px; border-radius: 12px;
+  font-size: 15px; font-weight: 600;
+  text-decoration: none; transition: all 0.25s;
+  cursor: pointer; border: none;
+}
+
+.btn-primary { background: var(--accent); color: #ffffff; }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--accent-glow); }
+.btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+.btn-outline:hover { border-color: var(--text-dim); background: var(--surface); }
+
+.demo-section { padding: 80px 0; }
+
+.section-label { font-size: 13px; color: var(--accent); font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 12px; }
+
+h2 { font-family: 'Fraunces', serif; font-weight: 600; font-size: 32px; margin-bottom: 48px; }
+
+.score-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 32px;
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.score-hero { text-align: center; margin-bottom: 24px; }
+
+.score-number { font-family: 'Fraunces', serif; font-size: 72px; font-weight: 800; color: var(--green); line-height: 1; }
+
+.score-label {
+  display: inline-block;
+  background: rgba(52, 199, 89, 0.15);
+  color: var(--green);
+  border-radius: 100px;
+  padding: 4px 18px;
+  font-size: 14px; font-weight: 700; letter-spacing: 1.5px;
+  margin-top: 8px;
+}
+
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+
+.stat-block { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; }
+
+.stat-label { font-size: 11px; color: var(--text-dim); font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 4px; }
+
+.stat-value { font-size: 18px; font-weight: 700; color: var(--text); }
+
+.rock-badge {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 16px; margin-bottom: 16px;
+}
+
+.rock-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+.rock-text { font-size: 13px; color: var(--text-dim); }
+.rock-text strong { color: var(--text); }
+
+.disclaimer-small { margin-top: 16px; font-size: 11px; color: var(--text-dim); text-align: center; line-height: 1.5; opacity: 0.7; }
+
+.features-section { padding: 80px 0; }
+
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+
+.feature-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 28px; transition: border-color 0.2s; }
+.feature-card:hover { border-color: var(--accent); }
+
+.feature-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 16px; }
+
+.feature-card h3 { font-weight: 700; font-size: 17px; margin-bottom: 8px; }
+.feature-card p { font-size: 14px; color: var(--text-dim); line-height: 1.6; }
+
+.brands-section { padding: 60px 0; }
+
+.brands-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+
+.brand-tag { background: var(--surface); border: 1px solid var(--border); border-radius: 100px; padding: 8px 18px; font-size: 14px; color: var(--text-dim); font-weight: 500; }
+
+.how-section { padding: 80px 0; }
+
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; margin-top: 48px; }
+
+.step { text-align: center; }
+
+.step-number { width: 48px; height: 48px; background: var(--accent); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; margin: 0 auto 16px; }
+
+.step h3 { font-weight: 700; font-size: 16px; margin-bottom: 8px; }
+.step p { font-size: 14px; color: var(--text-dim); line-height: 1.6; }
+
+.cta-section { padding: 100px 0; text-align: center; }
+.cta-section h2 { font-family: 'Fraunces', serif; font-size: clamp(28px, 4vw, 44px); font-weight: 800; margin-bottom: 16px; }
+.cta-section p { font-size: 16px; color: var(--text-dim); margin-bottom: 32px; }
+
+footer { border-top: 1px solid var(--border); padding: 40px 0; text-align: center; }
+
+.footer-links { display: flex; gap: 24px; justify-content: center; margin-bottom: 16px; }
+.footer-links a { color: var(--text-dim); text-decoration: none; font-size: 14px; }
+.footer-links a:hover { color: var(--text); }
+footer p { font-size: 13px; color: var(--text-dim); }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <a class="logo" href="#">
+      <div class="logo-icon">&#129495;</div>
+      <span class="logo-text">SendTemps</span>
+    </a>
+    <a class="nav-link" href="privacy.html">Privacy</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="container">
+    <div class="badge-pill">Free on the App Store</div>
+    <h1>SendTemps &mdash; <span>Climbing Friction</span><br>&amp; Crag Conditions</h1>
+    <p class="hero-sub">Friction score, rock-type dry-out timer, and send window finder for outdoor rock climbers. Stop doing the math &mdash; know exactly when temps are a send.</p>
+    <div class="cta-row">
+      <a href="#" class="btn btn-primary">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        Download on the App Store
+      </a>
+      <a href="privacy.html" class="btn btn-outline">Privacy Policy</a>
+    </div>
+  </div>
+</section>
+
+<section class="demo-section">
+  <div class="container" style="text-align:center;">
+    <p class="section-label">Friction Score</p>
+    <h2>Tonight&rsquo;s conditions &mdash; at a glance</h2>
+    <div class="score-card">
+      <div class="score-hero">
+        <div class="score-number">89</div>
+        <div class="score-label">GO</div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-block">
+          <div class="stat-label">Temp</div>
+          <div class="stat-value">48&deg;F</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-label">Humidity</div>
+          <div class="stat-value">35%</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-label">Dew Gap</div>
+          <div class="stat-value">26&deg;F</div>
+        </div>
+        <div class="stat-block">
+          <div class="stat-label">Wind</div>
+          <div class="stat-value">7 mph</div>
+        </div>
+      </div>
+      <div class="rock-badge">
+        <div class="rock-dot"></div>
+        <div class="rock-text"><strong>Granite</strong> &middot; Stiff rubber &middot; Dry</div>
+      </div>
+      <div class="disclaimer-small">Condition estimate only. Always verify rock by touch.</div>
+    </div>
+  </div>
+</section>
+
+<section class="features-section">
+  <div class="container">
+    <p class="section-label">Features</p>
+    <h2>Everything you need for send planning</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(0,122,255,0.12);">&#128202;</div>
+        <h3>Friction Score</h3>
+        <p>5-axis score combining temp, humidity, dew point gap, wind, and your rubber type. GO / CAUTION / STOP &mdash; no guesswork.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(52,199,89,0.12);">&#129704;</div>
+        <h3>Rock-Type Dry-Out Timer</h3>
+        <p>Sandstone needs 24&ndash;72h after rain. Granite 3&ndash;16h. The timer factors sun, wind, and humidity to give you an actual countdown. (Pro)</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(255,149,0,0.12);">&#128205;</div>
+        <h3>Multi-Crag Comparison</h3>
+        <p>Add up to 10 crags. Check Red River Gorge vs Rumney vs your local boulder field &mdash; all in one view. (Pro)</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(255,59,48,0.12);">&#128336;</div>
+        <h3>Send Window Finder</h3>
+        <p>Scans the 24h forecast and highlights the top 3 windows where your score stays above 70 for 2+ consecutive hours. (Pro)</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(0,122,255,0.12);">&#128197;</div>
+        <h3>7-Day Hourly Forecast</h3>
+        <p>Full friction forecast for the week ahead. Find the best day before you plan your drive. (Pro)</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon" style="background:rgba(168,130,255,0.12);">&#128276;</div>
+        <h3>Daily Send Alerts</h3>
+        <p>Get notified when your home crag hits prime temps. Set a daily alert time and never miss a send-quality morning. (Pro)</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="brands-section">
+  <div class="container">
+    <p class="section-label">Supported Rock Types</p>
+    <h2>Every rock type, modeled correctly</h2>
+    <div class="brands-grid">
+      <span class="brand-tag">&#129521; Sandstone (24&ndash;72h dry-out)</span>
+      <span class="brand-tag">&#11035; Granite (3&ndash;16h dry-out)</span>
+      <span class="brand-tag">&#11036; Limestone (6&ndash;24h dry-out)</span>
+      <span class="brand-tag">&#128992; Conglomerate (18&ndash;60h dry-out)</span>
+      <span class="brand-tag">&#128167; Dew Point Analysis</span>
+      <span class="brand-tag">&#128168; Wind Evaporation Model</span>
+      <span class="brand-tag">&#129381; Soft Rubber Tuning</span>
+      <span class="brand-tag">&#128295; Stiff Rubber Tuning</span>
+    </div>
+  </div>
+</section>
+
+<section class="how-section">
+  <div class="container" style="text-align:center;">
+    <p class="section-label">How It Works</p>
+    <h2>Three inputs. One number. Go or no-go.</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-number">1</div>
+        <h3>Set your crag</h3>
+        <p>Enter your location and rock type. SendTemps pulls live weather from Open-Meteo.</p>
+      </div>
+      <div class="step">
+        <div class="step-number">2</div>
+        <h3>Set your profile</h3>
+        <p>Sweat level and rubber type tune the score to your specific friction experience.</p>
+      </div>
+      <div class="step">
+        <div class="step-number">3</div>
+        <h3>Check your score</h3>
+        <p>GO, CAUTION, or STOP &mdash; plus the top send windows for the next 24 hours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <div class="container">
+    <h2>Stop guessing.<br><span style="color:var(--accent);">Know your send temps.</span></h2>
+    <p>Free to use. Pro features $4.99/month.</p>
+    <a href="#" class="btn btn-primary" style="font-size:17px;padding:16px 36px;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+      Download on the App Store
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-links">
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="mailto:naruto0414@gmail.com">Support</a>
+    </div>
+    <p>&copy; 2026 osk. All rights reserved.</p>
+    <p style="margin-top:8px;font-size:12px;">SendTemps provides condition estimates only. Always verify rock condition by touch and use your own judgment. Do not climb wet sandstone.</p>
+  </div>
+</footer>
+
+</body>
+</html>
